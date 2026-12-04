@@ -1,0 +1,45 @@
+name: Vexor AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Java 21 Backend & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Maven Test Suite (JUnit 5 + Mockito + Testcontainers + WireMock)
+        run: mvn -B test
+
+  frontend-build:
+    name: React TypeScript Strict Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vexor-ui
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: vexor-ui/package-lock.json
+
+      - name: Install dependencies & verify TypeScript + Vite build
+        run: |
+          npm ci
+          npm run build
