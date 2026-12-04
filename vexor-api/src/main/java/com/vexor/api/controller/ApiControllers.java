@@ -41,6 +41,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -198,8 +199,14 @@ public final class ApiControllers {
         @ResponseStatus(HttpStatus.CREATED)
         public AuthResponse register(@Valid @RequestBody RegisterRequest req) {
             String email = req.email().trim().toLowerCase();
-            if (userRepo.existsByEmail(email)) throw new DuplicateResourceException("Email already exists");
-            UserAccount saved = userRepo.save(new UserAccount(email, encoder.encode(req.password()), req.githubUsername().trim(), UserRole.DEVELOPER));
+            String github = req.githubUsername().trim();
+            if (userRepo.existsByEmail(email)) {
+                throw new DuplicateResourceException("Email already registered: " + email);
+            }
+            if (userRepo.existsByGithubUsernameIgnoreCase(github)) {
+                throw new DuplicateResourceException("GitHub username already registered: " + github);
+            }
+            UserAccount saved = userRepo.save(new UserAccount(email, encoder.encode(req.password()), github, UserRole.DEVELOPER));
             SecurityComponents.VexorPrincipal principal = new SecurityComponents.VexorPrincipal(saved);
             return new AuthResponse(jwtService.generate(principal), jwtService.getExpirationMs(),
                     new UserDto(saved.getId(), saved.getEmail(), saved.getGithubUsername(), saved.getRole()));
@@ -302,7 +309,10 @@ public final class ApiControllers {
     @RestControllerAdvice
     public static class GlobalProblemAdvice {
 
-        @ExceptionHandler(HmacSignatureVerifier.InvalidWebhookSignatureException.class)
+        @ExceptionHandler({
+                HmacSignatureVerifier.InvalidWebhookSignatureException.class,
+                AuthenticationException.class
+        })
         public ProblemDetail handleUnauthorized(RuntimeException ex) {
             return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage());
         }

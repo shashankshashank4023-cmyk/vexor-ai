@@ -1,3 +1,4 @@
+import axios from 'axios';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -61,8 +62,12 @@ export const App: React.FC = () => {
   const [overrideJustification, setOverrideJustification] = useState('');
   const [overrideError, setOverrideError] = useState<string | null>(null);
 
+  // Auto-enter offline demo workbench only on localhost when local backend is down
   useEffect(() => {
     if (user || localStorage.getItem('vexor_l7_logged_out') === 'true') return;
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocalHost) return;
     void (async () => {
       try {
         const res = await vexorApi.login('dev@vexor.dev', 'VexorDev123!');
@@ -144,7 +149,15 @@ export const App: React.FC = () => {
         await switchDemoRole(email, password);
       }
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Authentication failed');
+      if (axios.isAxiosError<{ detail?: string; title?: string }>(err)) {
+        setAuthError(
+          err.response?.data?.detail ||
+            err.response?.data?.title ||
+            'Invalid email or password'
+        );
+      } else {
+        setAuthError(err instanceof Error ? err.message : 'Authentication failed');
+      }
     }
   };
 
