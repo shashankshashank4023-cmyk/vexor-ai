@@ -221,7 +221,11 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="relative min-h-screen bg-black text-white selection:bg-white selection:text-black">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,#18181b_1px,transparent_1px),linear-gradient(to_bottom,#18181b_1px,transparent_1px)] bg-[size:48px_48px] opacity-25"
+      />
       <header className="sticky top-0 z-20 border-b border-zinc-800 bg-black/90 px-6 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -277,7 +281,7 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1600px] space-y-6 p-6">
+      <main className="relative z-10 mx-auto max-w-[1600px] space-y-6 p-6">
         {/* Executive KPI Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
@@ -292,18 +296,18 @@ export const App: React.FC = () => {
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
             <div className="flex items-center justify-between text-xs text-zinc-400">
               <span>Critical Findings</span>
-              <ShieldAlert className="h-4 w-4 text-rose-400" />
+              <ShieldAlert className="h-4 w-4 text-white" />
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-rose-400">
+            <div className="mt-1 font-mono text-2xl font-bold text-white">
               {metrics?.criticalFindings ?? '—'}
             </div>
           </div>
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
             <div className="flex items-center justify-between text-xs text-zinc-400">
               <span>Average Security Score</span>
-              <TrendingUp className="h-4 w-4 text-emerald-400" />
+              <TrendingUp className="h-4 w-4 text-zinc-300" />
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-emerald-400">
+            <div className="mt-1 font-mono text-2xl font-bold text-white">
               {metrics ? `${metrics.averageSecurityScore} / 100` : '—'}
             </div>
           </div>
@@ -374,9 +378,9 @@ export const App: React.FC = () => {
                     <span
                       className={`font-mono text-[10px] ${
                         r.status === 'OVERRIDDEN'
-                          ? 'text-amber-300'
+                          ? 'text-white underline underline-offset-2'
                           : r.status === 'FAILED'
-                          ? 'text-rose-400'
+                          ? 'text-zinc-500 line-through'
                           : 'text-zinc-300'
                       }`}
                     >
@@ -450,28 +454,20 @@ export const App: React.FC = () => {
                     <div className="flex items-center justify-around">
                       <div className="text-center">
                         <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-400">
-                          <Activity className="h-3.5 w-3.5 text-rose-400" />
+                          <Activity className="h-3.5 w-3.5 text-zinc-300" />
                           Risk Score
                         </div>
-                        <div
-                          className={`mt-1 font-mono text-2xl font-bold ${
-                            (selectedReview.riskScore ?? 0) >= 50
-                              ? 'text-rose-400'
-                              : (selectedReview.riskScore ?? 0) > 0
-                              ? 'text-amber-400'
-                              : 'text-emerald-400'
-                          }`}
-                        >
+                        <div className="mt-1 font-mono text-2xl font-bold text-white">
                           {selectedReview.riskScore ?? '—'}
                         </div>
                       </div>
                       <div className="h-10 w-px bg-zinc-800" />
                       <div className="text-center">
                         <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-400">
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-zinc-300" />
                           Security Score
                         </div>
-                        <div className="mt-1 font-mono text-2xl font-bold text-emerald-400">
+                        <div className="mt-1 font-mono text-2xl font-bold text-white">
                           {selectedReview.securityScore ?? '—'}
                         </div>
                       </div>

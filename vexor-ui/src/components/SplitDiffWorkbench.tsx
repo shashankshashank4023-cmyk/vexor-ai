@@ -113,11 +113,42 @@ function buildOldAndNewCode(rawDiff: string, findings: FindingView[]): {
 }
 
 const SEVERITY_BADGE: Record<FindingSeverity, string> = {
-  CRITICAL: 'bg-rose-500/20 text-rose-300 border-rose-500/50',
-  HIGH: 'bg-red-500/15 text-red-300 border-red-500/40',
-  MEDIUM: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  LOW: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
-  INFO: 'bg-slate-700/60 text-slate-300 border-slate-600',
+  CRITICAL: 'bg-white text-black border-white',
+  HIGH: 'bg-zinc-900 text-white border-white/70',
+  MEDIUM: 'bg-zinc-900 text-zinc-200 border-zinc-600',
+  LOW: 'bg-black text-zinc-300 border-zinc-700',
+  INFO: 'bg-black text-zinc-400 border-zinc-800',
+};
+
+const MONOCHROME_DIFF_STYLES = {
+  variables: {
+    dark: {
+      diffViewerBackground: '#000000',
+      diffViewerColor: '#f4f4f5',
+      addedBackground: '#141416',
+      addedColor: '#ffffff',
+      removedBackground: '#0c0c0e',
+      removedColor: '#a1a1aa',
+      wordAddedBackground: '#27272a',
+      wordRemovedBackground: '#18181b',
+      addedGutterBackground: '#09090b',
+      removedGutterBackground: '#09090b',
+      gutterBackground: '#09090b',
+      gutterBackgroundDark: '#050505',
+      gutterColor: '#71717a',
+      addedGutterColor: '#ffffff',
+      removedGutterColor: '#71717a',
+      highlightBackground: '#18181b',
+      highlightGutterBackground: '#18181b',
+      codeFoldGutterBackground: '#09090b',
+      codeFoldBackground: '#09090b',
+      emptyLineBackground: '#030303',
+      codeFoldContentColor: '#71717a',
+      diffViewerTitleBackground: '#09090b',
+      diffViewerTitleColor: '#e4e4e7',
+      diffViewerTitleBorderColor: '#27272a',
+    },
+  },
 };
 
 export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
@@ -188,6 +219,7 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
             newValue={newCode}
             splitView={splitView}
             useDarkTheme
+            styles={MONOCHROME_DIFF_STYLES}
             compareMethod={DiffMethod?.WORDS ?? ('diffWords' as DiffMethod)}
             leftTitle="Base Commit"
             rightTitle="Proposed Head (Live Patch Simulation)"
