@@ -190,6 +190,7 @@ public final class SecurityComponents {
                     .cors(Customizer.withDefaults())
                     .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth -> auth
+                            .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico").permitAll()
                             .requestMatchers("/api/v1/auth/**").permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/github").permitAll()
                             .requestMatchers("/actuator/**").permitAll()

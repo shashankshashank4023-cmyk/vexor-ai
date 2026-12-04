@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
   shutdown: graceful
 
 spring:
@@ -12,9 +12,9 @@ spring:
     problemdetails:
       enabled: true
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/vexor_l7}
-    username: ${SPRING_DATASOURCE_USERNAME:vexor}
-    password: ${SPRING_DATASOURCE_PASSWORD:vexor_l7_secret}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:vexor_l7}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:vexor}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:vexor_l7_secret}}
     hikari:
       maximum-pool-size: 24
       minimum-idle: 6
@@ -27,8 +27,9 @@ spring:
     locations: classpath:db/migration
   data:
     redis:
-      host: ${SPRING_DATA_REDIS_HOST:localhost}
-      port: ${SPRING_DATA_REDIS_PORT:6379}
+      host: ${SPRING_DATA_REDIS_HOST:${REDISHOST:localhost}}
+      port: ${SPRING_DATA_REDIS_PORT:${REDISPORT:6379}}
+      password: ${SPRING_DATA_REDIS_PASSWORD:${REDISPASSWORD:}}
       timeout: 1500ms
   ai:
     openai:

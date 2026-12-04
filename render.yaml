@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: vexor-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PGHOST
+        fromDatabase:
+          name: vexor-pgvector
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: vexor-pgvector
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: vexor-pgvector
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: vexor-pgvector
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: vexor-pgvector
+          property: password
+      - key: SPRING_DATA_REDIS_HOST
+        fromService:
+          name: vexor-redis
+          type: redis
+          property: host
+      - key: SPRING_DATA_REDIS_PORT
+        fromService:
+          name: vexor-redis
+          type: redis
+          property: port
+      - key: VEXOR_JWT_SECRET
+        generateValue: true
+      - key: VEXOR_WEBHOOK_ENCRYPTION_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+
+  - type: redis
+    name: vexor-redis
+    ipAllowList: []
+
+databases:
+  - name: vexor-pgvector
+    databaseName: vexor_l7
+    user: vexor
