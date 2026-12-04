@@ -37,6 +37,14 @@ function isBackendOffline(err: unknown): boolean {
   return err.response.status >= 500 && !ct.includes('application/problem+json');
 }
 
+function toFriendlyError(err: unknown): Error {
+  if (axios.isAxiosError<{ detail?: string; title?: string }>(err)) {
+    const msg = err.response?.data?.detail || err.response?.data?.title;
+    if (msg) return new Error(msg);
+  }
+  return err instanceof Error ? err : new Error('Request failed');
+}
+
 export const vexorApi = {
   async login(email: string, password: string): Promise<AuthResponse> {
     try {
@@ -48,7 +56,7 @@ export const vexorApi = {
         localStorage.setItem(DEMO_KEY, 'true');
         return mockEngine.login(email, password);
       }
-      throw err;
+      throw toFriendlyError(err);
     }
   },
 
@@ -66,7 +74,7 @@ export const vexorApi = {
         localStorage.setItem(DEMO_KEY, 'true');
         return mockEngine.register(email, password, githubUsername);
       }
-      throw err;
+      throw toFriendlyError(err);
     }
   },
 

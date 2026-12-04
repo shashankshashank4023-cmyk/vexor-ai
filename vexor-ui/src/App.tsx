@@ -1,4 +1,3 @@
-import axios from 'axios';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -14,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { TOKEN_KEY, USER_KEY, vexorApi } from './api/client';
+import { LoginView } from './components/LoginView';
 import { PipelineTelemetryBar } from './components/PipelineTelemetryBar';
 import { SplitDiffWorkbench } from './components/SplitDiffWorkbench';
 import type {
@@ -42,12 +42,6 @@ export const App: React.FC = () => {
     return raw ? (JSON.parse(raw) as UserDto) : null;
   });
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('dev@vexor.dev');
-  const [password, setPassword] = useState('VexorDev123!');
-  const [githubUsername, setGithubUsername] = useState('');
-  const [authError, setAuthError] = useState<string | null>(null);
-
   const [reviews, setReviews] = useState<ReviewSummaryView[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetricsView | null>(null);
   const [selectedReview, setSelectedReview] = useState<ReviewDetailView | null>(null);
@@ -62,12 +56,8 @@ export const App: React.FC = () => {
   const [overrideJustification, setOverrideJustification] = useState('');
   const [overrideError, setOverrideError] = useState<string | null>(null);
 
-  // Auto-enter offline demo workbench only on localhost when local backend is down
   useEffect(() => {
     if (user || localStorage.getItem('vexor_l7_logged_out') === 'true') return;
-    const isLocalHost =
-      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (!isLocalHost) return;
     void (async () => {
       try {
         const res = await vexorApi.login('dev@vexor.dev', 'VexorDev123!');
@@ -77,7 +67,7 @@ export const App: React.FC = () => {
           setUser(res.user);
         }
       } catch {
-        // Backend online with custom credentials -> remain on login form
+        // Backend online -> remain on login form
       }
     })();
   }, [user]);
@@ -135,30 +125,20 @@ export const App: React.FC = () => {
     setUser(res.user);
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    try {
-      if (authMode === 'register') {
-        const res = await vexorApi.register(email, password, githubUsername);
-        localStorage.removeItem('vexor_l7_logged_out');
-        localStorage.setItem(TOKEN_KEY, res.accessToken);
-        localStorage.setItem(USER_KEY, JSON.stringify(res.user));
-        setUser(res.user);
-      } else {
-        await switchDemoRole(email, password);
-      }
-    } catch (err) {
-      if (axios.isAxiosError<{ detail?: string; title?: string }>(err)) {
-        setAuthError(
-          err.response?.data?.detail ||
-            err.response?.data?.title ||
-            'Invalid email or password'
-        );
-      } else {
-        setAuthError(err instanceof Error ? err.message : 'Authentication failed');
-      }
-    }
+  const handleLoginSubmit = async (loginEmail: string, loginPassword: string) => {
+    await switchDemoRole(loginEmail, loginPassword);
+  };
+
+  const handleRegisterSubmit = async (
+    regEmail: string,
+    regPassword: string,
+    regGithub: string
+  ) => {
+    const res = await vexorApi.register(regEmail, regPassword, regGithub);
+    localStorage.removeItem('vexor_l7_logged_out');
+    localStorage.setItem(TOKEN_KEY, res.accessToken);
+    localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+    setUser(res.user);
   };
 
   const handleSelectReview = async (id: string) => {
@@ -216,118 +196,7 @@ export const App: React.FC = () => {
   }, [reviews, statusFilter, searchQuery]);
 
   if (!user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
-        <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">Vexor AI</h1>
-              <p className="text-xs text-slate-400">
-                Autonomous PR Security, Critic Loop &amp; Fix Simulator
-              </p>
-            </div>
-          </div>
-
-          <div className="mb-4 grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-950 p-1">
-            <button
-              type="button"
-              onClick={() => setAuthMode('login')}
-              className={`rounded-md py-1.5 text-xs font-semibold ${
-                authMode === 'login' ? 'bg-slate-800 text-white' : 'text-slate-400'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthMode('register')}
-              className={`rounded-md py-1.5 text-xs font-semibold ${
-                authMode === 'register' ? 'bg-slate-800 text-white' : 'text-slate-400'
-              }`}
-            >
-              Register
-            </button>
-          </div>
-
-          {authError && (
-            <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-200">
-              {authError}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              placeholder="Email"
-            />
-            {authMode === 'register' && (
-              <input
-                type="text"
-                required
-                value={githubUsername}
-                onChange={(e) => setGithubUsername(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                placeholder="GitHub username"
-              />
-            )}
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              placeholder="Password (min 8 chars)"
-            />
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
-            >
-              {authMode === 'register' ? 'Create Account' : 'Sign In'}
-            </button>
-          </form>
-
-          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-800 pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('dev@vexor.dev');
-                setPassword('VexorDev123!');
-              }}
-              className="rounded border border-slate-800 bg-slate-950 py-1.5 font-mono text-[11px] text-slate-300"
-            >
-              DEVELOPER
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('reviewer@vexor.dev');
-                setPassword('VexorRev123!');
-              }}
-              className="rounded border border-slate-800 bg-slate-950 py-1.5 font-mono text-[11px] text-amber-300"
-            >
-              REVIEWER
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('admin@vexor.dev');
-                setPassword('VexorAdmin123!');
-              }}
-              className="rounded border border-slate-800 bg-slate-950 py-1.5 font-mono text-[11px] text-indigo-300"
-            >
-              ADMIN
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <LoginView onLogin={handleLoginSubmit} onRegister={handleRegisterSubmit} />;
   }
 
   const isReviewer = user.role === 'SECURITY_REVIEWER';
