@@ -1,4 +1,4 @@
-# Vexor L7 — Autonomous PR Security & Code Review Platform
+# Vexor AI — Autonomous PR Security & Code Review Platform
 
 Multi-module distributed architecture built with **Java 21 (Virtual Threads)**, **Spring Boot 3.4**, **Spring AI**, **PostgreSQL 16 (`pgvector`)**, **Bucket4j**, **Micrometer/OpenTelemetry**, and **React 18 + TypeScript**.
 
