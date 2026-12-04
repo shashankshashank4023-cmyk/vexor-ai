@@ -13,8 +13,14 @@ export const TOKEN_KEY = 'vexor_l7_token';
 export const USER_KEY = 'vexor_l7_user';
 export const DEMO_KEY = 'vexor_l7_demo';
 
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    ? 'https://vexor-ai-production.up.railway.app/api/v1'
+    : '/api/v1');
+
 export const http = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -177,7 +183,7 @@ export const vexorApi = {
 
     void (async () => {
       try {
-        const res = await fetch(`/api/v1/reviews/${reviewId}/events`, {
+        const res = await fetch(`${API_BASE}/reviews/${reviewId}/events`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
           signal: controller.signal,
         });
