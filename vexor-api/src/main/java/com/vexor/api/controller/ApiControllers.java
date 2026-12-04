@@ -64,6 +64,13 @@ public final class ApiControllers {
     private ApiControllers() {}
 
     @RestController
+    public static class StaticAssetController {
+        @GetMapping("/favicon.ico")
+        @ResponseStatus(HttpStatus.NO_CONTENT)
+        public void favicon() {}
+    }
+
+    @RestController
     @RequestMapping("/api/v1/webhooks")
     public static class WebhookController {
         private final WebhookIngestionService ingestionService;
