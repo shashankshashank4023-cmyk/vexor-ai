@@ -9,8 +9,8 @@ import type {
 } from '../types';
 import { mockEngine } from './mockEngine';
 
-export const TOKEN_KEY = 'vexor_l7_token';
-export const USER_KEY = 'vexor_l7_user';
+export const TOKEN_KEY = 'vexor_v2_token';
+export const USER_KEY = 'vexor_v2_user';
 export const DEMO_KEY = 'vexor_l7_demo';
 
 const API_BASE =

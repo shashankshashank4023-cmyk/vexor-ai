@@ -28,21 +28,24 @@ export const PipelineTelemetryBar: React.FC<PipelineTelemetryBarProps> = ({
   const isComplete = currentStage === 'VERIFIED' || currentStage === 'OVERRIDDEN';
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+    <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-          <Radio className={`h-3.5 w-3.5 ${isComplete || isFailed ? 'text-emerald-400' : 'animate-pulse text-indigo-400'}`} />
+        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-zinc-300">
+          <Radio
+            className={`h-3.5 w-3.5 ${
+              isComplete || isFailed ? 'text-white' : 'animate-pulse text-white'
+            }`}
+          />
           Live SSE Pipeline Telemetry
         </div>
-        <span className="font-mono text-[11px] text-slate-400">
-          Stage: <span className={currentStage === 'OVERRIDDEN' ? 'text-amber-300' : 'text-indigo-300'}>{currentStage}</span>
+        <span className="font-mono text-[11px] text-zinc-400">
+          Stage: <span className="text-white">{currentStage}</span>
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {PIPELINE_STAGES.map((stage, idx) => {
-          const completed =
-            isComplete || (currentIdx > idx && !isFailed);
+          const completed = isComplete || (currentIdx > idx && !isFailed);
           const active = currentStage === stage && stage !== 'VERIFIED' && !isFailed;
           const latency = stageLatencyMap.get(stage);
 
@@ -51,25 +54,25 @@ export const PipelineTelemetryBar: React.FC<PipelineTelemetryBarProps> = ({
               key={stage}
               className={`rounded-lg border px-2.5 py-2 transition ${
                 completed
-                  ? 'border-emerald-500/40 bg-emerald-500/10'
+                  ? 'border-zinc-700 bg-zinc-900'
                   : active
-                  ? 'border-indigo-500/60 bg-indigo-500/15'
-                  : 'border-slate-800 bg-slate-950/60 opacity-60'
+                  ? 'border-white bg-zinc-900'
+                  : 'border-zinc-800/80 bg-black opacity-55'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="truncate font-mono text-[10px] font-semibold text-slate-200">
+                <span className="truncate font-mono text-[10px] font-semibold text-white">
                   {stage}
                 </span>
                 {completed ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-white" />
                 ) : active ? (
-                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-indigo-400" />
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-white" />
                 ) : isFailed && idx === currentIdx ? (
                   <XOctagon className="h-3.5 w-3.5 shrink-0 text-rose-400" />
                 ) : null}
               </div>
-              <div className="mt-1 font-mono text-[10px] text-slate-400">
+              <div className="mt-1 font-mono text-[10px] text-zinc-400">
                 {latency !== undefined ? `${latency} ms` : 'pending'}
               </div>
             </div>

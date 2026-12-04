@@ -141,20 +141,20 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5">
-        <div className="flex items-center gap-2 text-xs text-slate-300">
-          <ShieldAlert className="h-4 w-4 text-indigo-400" />
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5">
+        <div className="flex items-center gap-2 text-xs text-zinc-300">
+          <ShieldAlert className="h-4 w-4 text-white" />
           <span>Interactive Split-Screen Diff &amp; Fix Simulator</span>
-          <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+          <span className="rounded border border-zinc-800 bg-black px-2 py-0.5 font-mono text-[11px] text-zinc-200">
             {findings.filter((f) => f.applied).length}/{findings.length} patches simulated
           </span>
         </div>
-        <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+        <div className="inline-flex rounded-lg border border-zinc-800 bg-black p-0.5">
           <button
             type="button"
             onClick={() => setSplitView(true)}
             className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
-              splitView ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
+              splitView ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" />
@@ -164,7 +164,7 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
             type="button"
             onClick={() => setSplitView(false)}
             className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
-              !splitView ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
+              !splitView ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
             }`}
           >
             <Rows3 className="h-3.5 w-3.5" />
@@ -174,7 +174,7 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
       </div>
 
       {/* react-diff-viewer-continued with safe fallback */}
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 text-xs">
+      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-black text-xs">
         <DiffErrorBoundary
           fallback={
             <div className="grid grid-cols-1 divide-y divide-slate-800 md:grid-cols-2 md:divide-x md:divide-y-0 font-mono text-xs">
@@ -202,8 +202,8 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
             key={finding.id}
             className={`rounded-xl border p-4 transition ${
               finding.applied
-                ? 'border-emerald-500/50 bg-emerald-950/20'
-                : 'border-slate-800 bg-slate-900/70'
+                ? 'border-white/50 bg-zinc-900'
+                : 'border-zinc-800 bg-zinc-950'
             }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -214,12 +214,12 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
                   >
                     {finding.severity}
                   </span>
-                  <span className="font-mono text-xs text-indigo-300">{finding.cweId}</span>
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                  <span className="font-mono text-xs text-white">{finding.cweId}</span>
+                  <span className="rounded border border-zinc-800 bg-black px-2 py-0.5 text-[11px] text-zinc-300">
                     {finding.owaspCategory}
                   </span>
                   {finding.criticVerified && (
-                    <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-medium text-zinc-200">
                       <Sparkles className="h-3 w-3" />
                       Critic Verified ({Math.round(finding.confidenceScore * 100)}%)
                     </span>
@@ -227,7 +227,7 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
                 </div>
 
                 <h3 className="text-sm font-semibold text-white">{finding.title}</h3>
-                <p className="font-mono text-[11px] text-slate-400">
+                <p className="font-mono text-[11px] text-zinc-400">
                   {finding.filePath}:{finding.lineNumber}
                   {finding.enclosingSymbol ? ` in ${finding.enclosingSymbol}` : ''}
                 </p>
@@ -237,11 +237,11 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleCopyPatch(finding.id, finding.unifiedPatch)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-black px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-600 hover:text-white"
                 >
                   {copiedId === finding.id ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-white" />
                       Copied
                     </>
                   ) : (
@@ -256,8 +256,8 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
                   onClick={() => onToggleSimulatePatch(finding.id, !finding.applied)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     finding.applied
-                      ? 'border-emerald-500 bg-emerald-600 text-white hover:bg-emerald-500'
-                      : 'border-indigo-500/50 bg-indigo-600/20 text-indigo-200 hover:bg-indigo-600/40'
+                      ? 'border-white bg-white text-black hover:bg-zinc-200'
+                      : 'border-zinc-700 bg-zinc-900 text-white hover:border-white'
                   }`}
                 >
                   {finding.applied ? (
@@ -275,14 +275,14 @@ export const SplitDiffWorkbench: React.FC<SplitDiffWorkbenchProps> = ({
               </div>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">{finding.explanation}</p>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-300">{finding.explanation}</p>
             {finding.criticNotes && (
-              <p className="mt-1 text-[11px] italic text-slate-400">
+              <p className="mt-1 text-[11px] italic text-zinc-500">
                 Critic Note: {finding.criticNotes}
               </p>
             )}
 
-            <pre className="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-emerald-300">
+            <pre className="mt-3 overflow-x-auto rounded-lg border border-zinc-800 bg-black p-3 font-mono text-[11px] text-zinc-200">
               <code>{finding.unifiedPatch}</code>
             </pre>
           </div>
