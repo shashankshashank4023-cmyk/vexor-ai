@@ -14,7 +14,6 @@ COPY pom.xml .
 COPY vexor-domain/pom.xml vexor-domain/pom.xml
 COPY vexor-analysis/pom.xml vexor-analysis/pom.xml
 COPY vexor-api/pom.xml vexor-api/pom.xml
-RUN mvn -B -q dependency:go-offline
 
 COPY vexor-domain/src vexor-domain/src
 COPY vexor-analysis/src vexor-analysis/src
