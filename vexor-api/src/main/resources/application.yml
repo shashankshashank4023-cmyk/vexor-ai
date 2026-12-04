@@ -1,0 +1,62 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: vexor-l7-platform
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/vexor_l7}
+    username: ${SPRING_DATASOURCE_USERNAME:vexor}
+    password: ${SPRING_DATASOURCE_PASSWORD:vexor_l7_secret}
+    hikari:
+      maximum-pool-size: 24
+      minimum-idle: 6
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 1500ms
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:sk-placeholder}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: ${VEXOR_AI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.0
+          response-format:
+            type: JSON_OBJECT
+      embedding:
+        options:
+          model: ${VEXOR_AI_EMBEDDING_MODEL:text-embedding-3-small}
+          dimensions: 1536
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+
+vexor:
+  jwt:
+    secret: ${VEXOR_JWT_SECRET:dmV4b3ItbDctdHJhbnNhY3Rpb25hbC1vdXRib3gtc2VjcmV0LTI1Ni1iaXQ=}
+    expiration-ms: 86400000
+  webhook-encryption-key: ${VEXOR_WEBHOOK_ENCRYPTION_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  seed-demo-data: ${VEXOR_SEED_DEMO_DATA:true}

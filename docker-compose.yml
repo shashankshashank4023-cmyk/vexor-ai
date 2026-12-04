@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: vexor-l7-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vexor_l7}
+      POSTGRES_USER: ${POSTGRES_USER:-vexor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vexor_l7_secret}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - vexor_l7_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vexor} -d ${POSTGRES_DB:-vexor_l7}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: vexor-l7-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vexor-l7-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-vexor_l7}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-vexor}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-vexor_l7_secret}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-placeholder}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
+      VEXOR_JWT_SECRET: ${VEXOR_JWT_SECRET:-dmV4b3ItbDctdHJhbnNhY3Rpb25hbC1vdXRib3gtc2VjcmV0LTI1Ni1iaXQ=}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+volumes:
+  vexor_l7_pgdata:
