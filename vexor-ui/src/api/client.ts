@@ -46,6 +46,24 @@ export const vexorApi = {
     }
   },
 
+  async register(email: string, password: string, githubUsername: string): Promise<AuthResponse> {
+    try {
+      const { data } = await http.post<AuthResponse>('/auth/register', {
+        email,
+        password,
+        githubUsername,
+      });
+      localStorage.removeItem(DEMO_KEY);
+      return data;
+    } catch (err) {
+      if (isBackendOffline(err)) {
+        localStorage.setItem(DEMO_KEY, 'true');
+        return mockEngine.register(email, password, githubUsername);
+      }
+      throw err;
+    }
+  },
+
   async listReviews(): Promise<ReviewSummaryView[]> {
     if (localStorage.getItem(DEMO_KEY) === 'true') return mockEngine.list();
     try {

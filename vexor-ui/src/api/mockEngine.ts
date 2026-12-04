@@ -307,6 +307,27 @@ export const mockEngine = {
     };
   },
 
+  register(email: string, password: string, githubUsername: string): AuthResponse {
+    const normalized = email.trim().toLowerCase();
+    if (DEMO_USERS.some((u) => u.email === normalized)) {
+      throw new Error('Email already registered: ' + normalized);
+    }
+    const created = {
+      id: crypto.randomUUID(),
+      email: normalized,
+      password,
+      githubUsername: githubUsername.trim(),
+      role: 'DEVELOPER' as const,
+    };
+    DEMO_USERS.push(created);
+    const { password: _pw, ...dto } = created;
+    return {
+      accessToken: 'demo-jwt-' + dto.role,
+      expiresInMs: 86_400_000,
+      user: dto,
+    };
+  },
+
   list(): ReviewSummaryView[] {
     return store.map((r) => ({
       id: r.id,

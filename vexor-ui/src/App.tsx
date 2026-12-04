@@ -41,8 +41,10 @@ export const App: React.FC = () => {
     return raw ? (JSON.parse(raw) as UserDto) : null;
   });
 
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('dev@vexor.dev');
   const [password, setPassword] = useState('VexorDev123!');
+  const [githubUsername, setGithubUsername] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [reviews, setReviews] = useState<ReviewSummaryView[]>([]);
@@ -132,9 +134,17 @@ export const App: React.FC = () => {
     e.preventDefault();
     setAuthError(null);
     try {
-      await switchDemoRole(email, password);
+      if (authMode === 'register') {
+        const res = await vexorApi.register(email, password, githubUsername);
+        localStorage.removeItem('vexor_l7_logged_out');
+        localStorage.setItem(TOKEN_KEY, res.accessToken);
+        localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+        setUser(res.user);
+      } else {
+        await switchDemoRole(email, password);
+      }
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Login failed');
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed');
     }
   };
 
@@ -208,6 +218,27 @@ export const App: React.FC = () => {
             </div>
           </div>
 
+          <div className="mb-4 grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-950 p-1">
+            <button
+              type="button"
+              onClick={() => setAuthMode('login')}
+              className={`rounded-md py-1.5 text-xs font-semibold ${
+                authMode === 'login' ? 'bg-slate-800 text-white' : 'text-slate-400'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthMode('register')}
+              className={`rounded-md py-1.5 text-xs font-semibold ${
+                authMode === 'register' ? 'bg-slate-800 text-white' : 'text-slate-400'
+              }`}
+            >
+              Register
+            </button>
+          </div>
+
           {authError && (
             <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-200">
               {authError}
@@ -217,23 +248,35 @@ export const App: React.FC = () => {
           <form onSubmit={handleLogin} className="space-y-4">
             <input
               type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
               placeholder="Email"
             />
+            {authMode === 'register' && (
+              <input
+                type="text"
+                required
+                value={githubUsername}
+                onChange={(e) => setGithubUsername(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                placeholder="GitHub username"
+              />
+            )}
             <input
               type="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              placeholder="Password"
+              placeholder="Password (min 8 chars)"
             />
             <button
               type="submit"
               className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
             >
-              Sign In
+              {authMode === 'register' ? 'Create Account' : 'Sign In'}
             </button>
           </form>
 
