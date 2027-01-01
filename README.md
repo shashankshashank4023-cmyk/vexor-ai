@@ -14,6 +14,9 @@
 - **Full-Stack API & UI (Railway):** https://vexor-ai-production.up.railway.app/
 - **Health Check:** https://vexor-ai-production.up.railway.app/actuator/health
 
+[![Vexor AI dark-mode workspace sign-in screen showing Hybrid Static + Critic Loop Engine, Transactional Outbox, Segregation of Duties, and evaluation accounts](./assets/vexor-signin.jpg)](https://vexor-ui.vercel.app/)
+
+
 ---
 
 ## System Architecture
