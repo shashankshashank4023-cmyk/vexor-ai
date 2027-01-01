@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:20-alpine AS ui-builder
+FROM node:26-alpine AS ui-builder
 WORKDIR /ui
 COPY vexor-ui/package.json vexor-ui/package-lock.json ./
 RUN npm ci
