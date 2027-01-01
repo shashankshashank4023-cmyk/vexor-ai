@@ -29,7 +29,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <bucket4j.version>8.23.0</bucket4j.version>
         <pgvector.version>0.1.6</pgvector.version>
-        <wiremock.version>3.12.1</wiremock.version>
+        <wiremock.version>3.13.3</wiremock.version>
     </properties>
 
     <dependencyManagement>
