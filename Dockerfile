@@ -21,7 +21,7 @@ COPY vexor-api/src vexor-api/src
 COPY --from=ui-builder /ui/dist vexor-api/src/main/resources/static
 RUN mvn -B -pl vexor-api -am -DskipTests package
 
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 WORKDIR /app
 
 RUN addgroup -S vexor && adduser -S vexor -G vexor
