@@ -12,7 +12,7 @@
     "axios": "^1.7.9",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
-    "react-diff-viewer-continued": "^3.4.0",
+    "react-diff-viewer-continued": "^4.4.0",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.1.5"
   },
