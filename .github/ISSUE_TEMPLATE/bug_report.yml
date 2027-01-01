@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report reproducible unexpected behavior or a broken flow
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and the behavior you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run / open ...
+        2. Send request / click ...
+        3. Observe error ...
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, runtime version (Java/Node/Python), Docker/browser version, and relevant logs (redact secrets!).
+    validations:
+      required: false
